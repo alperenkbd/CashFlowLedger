@@ -11,6 +11,9 @@ namespace CashFlowLedger.DataAccess.Context
 
         public DbSet<User> Users => Set<User>();
         public DbSet<Account> Accounts => Set<Account>();
+        public DbSet<Transaction> Transactions => Set<Transaction>();
+        public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+        public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,6 +31,31 @@ namespace CashFlowLedger.DataAccess.Context
                 entity.Property(a => a.Currency).HasMaxLength(3);
                 entity.Property(a => a.Balance).HasPrecision(18, 2);
                 entity.HasOne<User>().WithMany().HasForeignKey(a => a.UserId);
+            });
+
+            modelBuilder.Entity<Transaction>(entity =>
+            {
+                entity.Property(t => t.Amount).HasPrecision(18, 2);
+                entity.Property(t => t.Description).HasMaxLength(250);
+                entity.HasOne<Account>().WithMany().HasForeignKey(t => t.SourceAccountId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<Account>().WithMany().HasForeignKey(t => t.TargetAccountId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<LedgerEntry>(entity =>
+            {
+                entity.Property(l => l.Amount).HasPrecision(18, 2);
+                entity.Property(l => l.BalanceAfter).HasPrecision(18, 2);
+                entity.HasOne<Transaction>().WithMany().HasForeignKey(l => l.TransactionId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<Account>().WithMany().HasForeignKey(l => l.AccountId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<IdempotencyRecord>(entity =>
+            {
+                entity.HasIndex(i => new { i.UserId, i.IdempotencyKey }).IsUnique();
+                entity.Property(i => i.IdempotencyKey).HasMaxLength(100);
+                entity.Property(i => i.RequestHash).HasMaxLength(128);
+                entity.HasOne<User>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<Transaction>().WithMany().HasForeignKey(i => i.TransactionId).OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
