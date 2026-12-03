@@ -30,6 +30,7 @@ namespace CashFlowLedger.DataAccess.Context
                 entity.Property(a => a.AccountNumber).HasMaxLength(20);
                 entity.Property(a => a.Currency).HasMaxLength(3);
                 entity.Property(a => a.Balance).HasPrecision(18, 2);
+                entity.ToTable(t => t.HasCheckConstraint("CK_Accounts_Balance", "\"Balance\" >= 0"));
                 entity.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId);
             });
 
@@ -37,6 +38,11 @@ namespace CashFlowLedger.DataAccess.Context
             {
                 entity.Property(t => t.Amount).HasPrecision(18, 2);
                 entity.Property(t => t.Description).HasMaxLength(250);
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Transactions_Amount", "\"Amount\" > 0");
+                    t.HasCheckConstraint("CK_Transactions_Accounts", "\"SourceAccountId\" <> \"TargetAccountId\"");
+                });
                 entity.HasOne<Account>().WithMany().HasForeignKey(t => t.SourceAccountId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne<Account>().WithMany().HasForeignKey(t => t.TargetAccountId).OnDelete(DeleteBehavior.Restrict);
             });
@@ -45,6 +51,7 @@ namespace CashFlowLedger.DataAccess.Context
             {
                 entity.Property(l => l.Amount).HasPrecision(18, 2);
                 entity.Property(l => l.BalanceAfter).HasPrecision(18, 2);
+                entity.ToTable(t => t.HasCheckConstraint("CK_LedgerEntries_Amount", "\"Amount\" <> 0"));
                 entity.HasOne<Transaction>().WithMany().HasForeignKey(l => l.TransactionId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne<Account>().WithMany().HasForeignKey(l => l.AccountId).OnDelete(DeleteBehavior.Restrict);
             });
