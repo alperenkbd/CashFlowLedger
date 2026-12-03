@@ -153,6 +153,7 @@ namespace CashFlowLedger.Business.Services.Concrete
                     SourceAccountNumber = source.AccountNumber,
                     TargetAccountNumber = target.AccountNumber,
                     Amount = transaction.Amount,
+                    BalanceAfter = source.Balance,
                     Description = transaction.Description,
                     Status = transaction.Status.ToString(),
                     Direction = "Outgoing",
@@ -203,12 +204,17 @@ namespace CashFlowLedger.Business.Services.Concrete
             var accountNumbers = (await _accountRepository.GetByIdsAsync(new[] { transaction.SourceAccountId, transaction.TargetAccountId }))
                 .ToDictionary(a => a.Id, a => a.AccountNumber);
 
+            var balanceAfter = (await _ledgerEntryRepository.GetByTransactionsForAccountsAsync(
+                    new[] { transaction.Id }, new[] { transaction.SourceAccountId }))
+                .Single().BalanceAfter;
+
             return new TransactionResponse
             {
                 TransactionId = transaction.Id,
                 SourceAccountNumber = accountNumbers[transaction.SourceAccountId],
                 TargetAccountNumber = accountNumbers[transaction.TargetAccountId],
                 Amount = transaction.Amount,
+                BalanceAfter = balanceAfter,
                 Description = transaction.Description,
                 Status = transaction.Status.ToString(),
                 Direction = "Outgoing",

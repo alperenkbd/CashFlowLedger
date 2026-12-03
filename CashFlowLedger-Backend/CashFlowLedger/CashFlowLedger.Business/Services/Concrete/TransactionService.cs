@@ -8,11 +8,16 @@ namespace CashFlowLedger.Business.Services.Concrete
     {
         private readonly IAccountRepository _accountRepository;
         private readonly ITransactionRepository _transactionRepository;
+        private readonly ILedgerEntryRepository _ledgerEntryRepository;
 
-        public TransactionService(IAccountRepository accountRepository, ITransactionRepository transactionRepository)
+        public TransactionService(
+            IAccountRepository accountRepository,
+            ITransactionRepository transactionRepository,
+            ILedgerEntryRepository ledgerEntryRepository)
         {
             _accountRepository = accountRepository;
             _transactionRepository = transactionRepository;
+            _ledgerEntryRepository = ledgerEntryRepository;
         }
 
         public async Task<List<TransactionResponse>> GetMyTransactionsAsync(Guid userId)
@@ -29,12 +34,17 @@ namespace CashFlowLedger.Business.Services.Concrete
             var accountNumbers = (await _accountRepository.GetByIdsAsync(relatedAccountIds))
                 .ToDictionary(a => a.Id, a => a.AccountNumber);
 
+            var balancesAfter = (await _ledgerEntryRepository.GetByTransactionsForAccountsAsync(
+                    transactions.Select(t => t.Id), myAccountIds))
+                .ToDictionary(l => l.TransactionId, l => l.BalanceAfter);
+
             return transactions.Select(t => new TransactionResponse
             {
                 TransactionId = t.Id,
                 SourceAccountNumber = accountNumbers[t.SourceAccountId],
                 TargetAccountNumber = accountNumbers[t.TargetAccountId],
                 Amount = t.Amount,
+                BalanceAfter = balancesAfter[t.Id],
                 Description = t.Description,
                 Status = t.Status.ToString(),
                 Direction = myAccountIds.Contains(t.SourceAccountId) ? "Outgoing" : "Incoming",
