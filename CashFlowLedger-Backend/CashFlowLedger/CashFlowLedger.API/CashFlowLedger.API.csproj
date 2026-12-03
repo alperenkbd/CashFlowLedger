@@ -17,6 +17,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Update="appsettings.Development.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CashFlowLedger.Business\CashFlowLedger.Business.csproj" />
     <ProjectReference Include="..\CashFlowLedger.DataAccess\CashFlowLedger.DataAccess.csproj" />
   </ItemGroup>

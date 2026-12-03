@@ -3,5 +3,6 @@ obj/
 .vs/
 *.user
 appsettings.Development.json
+.env
 *.sql
 *.ps1

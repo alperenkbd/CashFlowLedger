@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: CashFlowLedger
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d CashFlowLedger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./CashFlowLedger-Backend/CashFlowLedger
+      dockerfile: CashFlowLedger.API/Dockerfile
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__Issuer: CashFlowLedger.API
+      Jwt__Audience: CashFlowLedger.Client
+      Jwt__ExpireMinutes: "60"
+      Cors__AllowedOrigins__0: http://localhost:3000
+    ports:
+      - "5227:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./CashFlowLedger-Frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5227
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
