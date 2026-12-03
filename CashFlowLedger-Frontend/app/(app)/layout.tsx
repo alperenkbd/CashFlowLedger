@@ -24,9 +24,6 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
   return (
     <>
       <Nav>
-        <NavLink href="/" $active={pathname === "/"}>
-          Hesabım
-        </NavLink>
         <LogoutButton type="button" onClick={clearToken}>
           Çıkış
         </LogoutButton>

@@ -14,8 +14,14 @@ export default function AccountPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    apiRequest<AccountResponse>("/api/accounts/me")
-      .then(setAccount)
+    apiRequest<AccountResponse[]>("/api/accounts/me")
+      .then((accounts) => {
+        if (accounts.length === 0) {
+          setError("Hesap bulunamadı.");
+          return;
+        }
+        setAccount(accounts[0]);
+      })
       .catch((err) => setError(errorMessage(err)));
   }, []);
 
