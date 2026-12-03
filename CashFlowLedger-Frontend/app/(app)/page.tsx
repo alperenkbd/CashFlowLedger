@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { AccountResponse, apiRequest, errorMessage } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 
 const STATUS_LABELS: Record<string, string> = {
   Active: "Aktif",
@@ -33,16 +34,16 @@ export default function AccountPage() {
     return <Muted>Yükleniyor...</Muted>;
   }
 
-  const balance = new Intl.NumberFormat("tr-TR", { style: "currency", currency: account.currency }).format(
-    account.balance
-  );
-
   return (
     <>
       <Title>Hesabım</Title>
       <Card>
         <Label>Bakiye</Label>
-        <Balance>{balance}</Balance>
+        <Balance>{formatMoney(account.balance, account.currency)}</Balance>
+        <Row>
+          <Label>Ad soyad</Label>
+          <Value>{account.fullName}</Value>
+        </Row>
         <Row>
           <Label>Hesap no</Label>
           <Value>{account.accountNumber}</Value>

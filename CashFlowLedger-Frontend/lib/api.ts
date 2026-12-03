@@ -8,10 +8,22 @@ export type AuthResponse = {
 };
 
 export type AccountResponse = {
+  fullName: string;
   accountNumber: string;
   currency: string;
   balance: number;
   status: string;
+  createdAt: string;
+};
+
+export type TransactionResponse = {
+  transactionId: string;
+  sourceAccountNumber: string;
+  targetAccountNumber: string;
+  amount: number;
+  description: string | null;
+  status: string;
+  direction: string;
   createdAt: string;
 };
 
