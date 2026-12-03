@@ -1,10 +1,18 @@
-import { getToken } from "./auth";
+import { clearToken, getToken } from "./auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5227";
 
 export type AuthResponse = {
   accessToken: string;
   expiresAt: string;
+};
+
+export type AccountResponse = {
+  accountNumber: string;
+  currency: string;
+  balance: number;
+  status: string;
+  createdAt: string;
 };
 
 export class ApiError extends Error {
@@ -41,6 +49,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      clearToken();
+    }
     throw new ApiError(extractMessage(data), response.status);
   }
 
