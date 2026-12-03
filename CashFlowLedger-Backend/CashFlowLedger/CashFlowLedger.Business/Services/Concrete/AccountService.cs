@@ -19,6 +19,7 @@ namespace CashFlowLedger.Business.Services.Concrete
 
             return accounts.Select(a => new AccountResponse
             {
+                FullName = a.User.FullName,
                 AccountNumber = a.AccountNumber,
                 Currency = a.Currency,
                 Balance = a.Balance,

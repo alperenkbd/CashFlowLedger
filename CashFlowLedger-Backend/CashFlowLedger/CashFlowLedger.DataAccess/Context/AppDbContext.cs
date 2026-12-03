@@ -30,7 +30,7 @@ namespace CashFlowLedger.DataAccess.Context
                 entity.Property(a => a.AccountNumber).HasMaxLength(20);
                 entity.Property(a => a.Currency).HasMaxLength(3);
                 entity.Property(a => a.Balance).HasPrecision(18, 2);
-                entity.HasOne<User>().WithMany().HasForeignKey(a => a.UserId);
+                entity.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId);
             });
 
             modelBuilder.Entity<Transaction>(entity =>

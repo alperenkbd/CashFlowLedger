@@ -28,6 +28,7 @@ namespace CashFlowLedger.DataAccess.Repositories.Concrete
         {
             return _context.Accounts
                 .AsNoTracking()
+                .Include(a => a.User)
                 .Where(a => a.UserId == userId)
                 .OrderBy(a => a.CreatedAt)
                 .ToListAsync();
