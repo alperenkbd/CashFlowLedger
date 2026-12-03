@@ -9,6 +9,7 @@ using CashFlowLedger.DataAccess.Repositories.Abstract;
 using CashFlowLedger.DataAccess.UnitOfWorks;
 using CashFlowLedger.Entities.Concrete;
 using CashFlowLedger.Entities.Enums;
+using Microsoft.Extensions.Logging;
 
 namespace CashFlowLedger.Business.Services.Concrete
 {
@@ -21,22 +22,38 @@ namespace CashFlowLedger.Business.Services.Concrete
         private readonly ILedgerEntryRepository _ledgerEntryRepository;
         private readonly IIdempotencyRecordRepository _idempotencyRecordRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<TransferService> _logger;
 
         public TransferService(
             IAccountRepository accountRepository,
             ITransactionRepository transactionRepository,
             ILedgerEntryRepository ledgerEntryRepository,
             IIdempotencyRecordRepository idempotencyRecordRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            ILogger<TransferService> logger)
         {
             _accountRepository = accountRepository;
             _transactionRepository = transactionRepository;
             _ledgerEntryRepository = ledgerEntryRepository;
             _idempotencyRecordRepository = idempotencyRecordRepository;
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<TransactionResponse> CreateTransferAsync(Guid userId, string idempotencyKey, TransferRequest request)
+        {
+            try
+            {
+                return await CreateTransferCoreAsync(userId, idempotencyKey, request);
+            }
+            catch (BusinessException exception)
+            {
+                _logger.LogWarning("Transfer reddedildi. Durum {StatusCode}. {Reason}", exception.StatusCode, exception.Message);
+                throw;
+            }
+        }
+
+        private async Task<TransactionResponse> CreateTransferCoreAsync(Guid userId, string idempotencyKey, TransferRequest request)
         {
             var key = idempotencyKey?.Trim() ?? string.Empty;
             var sourceNumber = request.SourceAccountNumber.Trim();
@@ -63,6 +80,7 @@ namespace CashFlowLedger.Business.Services.Concrete
 
                     var previousResponse = await BuildResponseAsync(existingRecord.TransactionId!.Value);
                     await _unitOfWork.CommitAsync();
+                    _logger.LogInformation("Transfer daha önce tamamlanmıştı. İşlem {TransactionId}.", previousResponse.TransactionId);
                     return previousResponse;
                 }
 
@@ -146,6 +164,13 @@ namespace CashFlowLedger.Business.Services.Concrete
 
                 await _unitOfWork.SaveChangesAsync();
                 await _unitOfWork.CommitAsync();
+
+                _logger.LogInformation(
+                    "Transfer tamamlandı. İşlem {TransactionId}. {SourceAccount} -> {TargetAccount}, tutar {Amount}.",
+                    transaction.Id,
+                    source.AccountNumber,
+                    target.AccountNumber,
+                    transaction.Amount);
 
                 return new TransactionResponse
                 {

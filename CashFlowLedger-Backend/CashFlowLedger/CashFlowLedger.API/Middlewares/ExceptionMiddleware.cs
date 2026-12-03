@@ -22,15 +22,20 @@ namespace CashFlowLedger.API.Middlewares
             catch (BusinessException ex)
             {
                 context.Response.StatusCode = ex.StatusCode;
-                await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+                await context.Response.WriteAsJsonAsync(new { message = ex.Message, correlationId = CorrelationId(context) });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
 
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await context.Response.WriteAsJsonAsync(new { message = "Beklenmeyen bir hata oluştu." });
+                await context.Response.WriteAsJsonAsync(new { message = "Beklenmeyen bir hata oluştu.", correlationId = CorrelationId(context) });
             }
+        }
+
+        private static string? CorrelationId(HttpContext context)
+        {
+            return context.Items[CorrelationIdMiddleware.ItemKey] as string;
         }
     }
 }
