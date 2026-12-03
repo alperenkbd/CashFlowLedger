@@ -21,6 +21,7 @@ export type TransactionResponse = {
   sourceAccountNumber: string;
   targetAccountNumber: string;
   amount: number;
+  balanceAfter: number;
   description: string | null;
   status: string;
   direction: string;

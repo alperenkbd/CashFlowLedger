@@ -67,6 +67,10 @@ export default function TransactionsPage() {
                   </Row>
                 )}
                 <Row>
+                  <Label>Transfer sonrası kalan bakiye</Label>
+                  <Value>{formatMoney(transaction.balanceAfter, "TRY")}</Value>
+                </Row>
+                <Row>
                   <Label>Durum</Label>
                   <Value>{STATUS_LABELS[transaction.status] ?? transaction.status}</Value>
                 </Row>
