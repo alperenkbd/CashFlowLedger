@@ -42,8 +42,6 @@ namespace CashFlowLedger.DataAccess.Repositories.Concrete
                 .ToListAsync();
         }
 
-        // Rows are locked in Id order so that two opposite transfers (A->B and B->A) cannot deadlock.
-        // Must be called inside an open database transaction; locks are held until commit/rollback.
         public Task<List<Account>> GetByAccountNumbersForUpdateAsync(string firstAccountNumber, string secondAccountNumber)
         {
             return _context.Accounts

@@ -26,7 +26,6 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// undefined: not known yet (server render), null: logged out.
 export function useToken(): string | null | undefined {
   return useSyncExternalStore(subscribe, getToken, () => undefined);
 }

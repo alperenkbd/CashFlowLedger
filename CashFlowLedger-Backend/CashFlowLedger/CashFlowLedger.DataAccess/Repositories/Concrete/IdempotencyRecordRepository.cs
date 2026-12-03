@@ -14,8 +14,6 @@ namespace CashFlowLedger.DataAccess.Repositories.Concrete
             _context = context;
         }
 
-        // Transaction-scoped advisory lock: concurrent requests with the same user + key wait here
-        // until the first one commits or rolls back. Must be called inside an open database transaction.
         public async Task LockKeyAsync(Guid userId, string idempotencyKey)
         {
             var lockKey = $"{userId}:{idempotencyKey}";
