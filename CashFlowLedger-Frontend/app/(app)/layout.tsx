@@ -9,6 +9,7 @@ import { clearToken, useToken } from "@/lib/auth";
 const LINKS = [
   { href: "/", label: "Hesabım" },
   { href: "/transfer", label: "Para Gönder" },
+  { href: "/transactions", label: "İşlemler" },
 ];
 
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {

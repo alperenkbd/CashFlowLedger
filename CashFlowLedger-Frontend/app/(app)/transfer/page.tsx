@@ -250,7 +250,7 @@ export default function TransferPage() {
             </Row>
           </Summary>
           <Actions>
-            <SecondaryLink href="/">Hesabıma dön</SecondaryLink>
+            <SecondaryLink href="/transactions">İşlemlere git</SecondaryLink>
             <Button type="button" onClick={startNewTransfer}>
               Yeni transfer
             </Button>
