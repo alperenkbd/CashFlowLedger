@@ -47,8 +47,8 @@ cd CashFlowLedger
 Kökte, docker-compose.yml ile aynı yerde olmalı, .env adında bir dosya oluşturulmalı. Üç satır eklenmeli. Şifreyi kullanıcı kendi belirlemeli ve iki yerde aynı değeri kullanmalı. JWT anahtarı en az 32 karakter olarak kullanılmalı.
 
 
-POSTGRES_PASSWORD= Bu alana kendi şifreniz girilmeli
-ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=CashFlowLedger;Username=postgres;Password="Buraya da kendi şifreniz eklenmeli"
+POSTGRES_PASSWORD=kendi-sifren
+ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=CashFlowLedger;Username=postgres;Password=kendi-sifren
 Jwt__Key=en-az-otuz-iki-karakterlik-gizli-anahtar-eklenmeli
 Host=db ifadesi bilerek böyle eklendi. API konteyneri veritabanına Docker ağı üzerinden db adıyla bağlanır.
 
